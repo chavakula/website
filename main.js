@@ -135,13 +135,47 @@
       <svg viewBox="0 0 24 24">${socialIcons[l.k]}</svg>${esc(l.label)}
     </a>`).join("");
 
-  // Contact form → opens the visitor's mail client (no backend needed)
-  $("#contactForm").addEventListener("submit", e => {
+  // Contact form → Google Forms (if configured), otherwise the visitor's mail client
+  const form = $("#contactForm"), status = $("#cfStatus"), submitBtn = $("#cfSubmit");
+  const gf = P.googleForm || {};
+  const gfReady = gf.formId && gf.fields && Object.values(gf.fields).every(v => /^entry\.\d+$/.test(v) && !/^entry\.0+$/.test(v));
+  const setStatus = (msg, kind) => { status.textContent = msg; status.className = `form-status full ${kind || ""}`; };
+
+  form.addEventListener("submit", async e => {
     e.preventDefault();
     const f = e.target;
-    const subject = encodeURIComponent(`Hello from ${f.name.value}`);
-    const body = encodeURIComponent(`${f.message.value}\n\n— ${f.name.value} (${f.email.value})`);
-    location.href = `mailto:${c.email}?subject=${subject}&body=${body}`;
+    if (f.website.value) return; // honeypot: bots fill hidden fields
+    const name = f.name.value.trim(), email = f.email.value.trim(), message = f.message.value.trim();
+
+    if (!gfReady) {
+      const subject = encodeURIComponent(`Hello from ${name}`);
+      const body = encodeURIComponent(`${message}\n\n— ${name} (${email})`);
+      location.href = `mailto:${c.email}?subject=${subject}&body=${body}`;
+      return;
+    }
+
+    const data = new URLSearchParams();
+    data.append(gf.fields.name, name);
+    data.append(gf.fields.email, email);
+    data.append(gf.fields.message, message);
+
+    submitBtn.disabled = true;
+    submitBtn.firstElementChild.textContent = "Sending…";
+    setStatus("");
+    try {
+      // Google Forms doesn't allow CORS, so the response is opaque: a resolved
+      // request means it was delivered; only network failures are detectable.
+      await fetch(`https://docs.google.com/forms/d/e/${encodeURIComponent(gf.formId)}/formResponse`, {
+        method: "POST", mode: "no-cors", body: data
+      });
+      f.reset();
+      setStatus(`Thanks ${name.split(" ")[0]}! Your message is on its way. I'll get back to you soon.`, "ok");
+    } catch {
+      setStatus(`Couldn't send right now. Please email me at ${c.email}.`, "err");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.firstElementChild.textContent = "Send message ↗";
+    }
   });
 
   /* ---------------- Typing effect ---------------- */

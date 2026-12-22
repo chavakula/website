@@ -133,5 +133,21 @@ window.PROFILE = {
     linkedin: "https://www.linkedin.com/in/chavakula-rajshekar/",
     github: "https://github.com/chavakula",   // optional, e.g. "https://github.com/username"
     twitter: "https://x.com/indianpirates"   // optional
+  },
+
+  /* Contact form → Google Forms.
+     1. Create a Google Form with 3 questions: Name, Email, Message.
+     2. Settings: turn OFF "Collect email addresses" and any sign-in restriction.
+     3. ⋮ → "Get pre-filled link", fill dummy values, copy the link. From it take:
+          formId  : the long id in  /forms/d/e/<formId>/viewform
+          entry.* : one id per question, e.g. entry.123456789
+     Leave formId empty to fall back to opening the visitor's email app. */
+  googleForm: {
+    formId: "1FAIpQLSdnwZl3xNeqjPAhwlOJFESy2BqxrOW4gTFBt__yOfd9krmwQg",
+    fields: {
+      name: "entry.441746013",    
+      email: "entry.336098308",   
+      message: "entry.685127896"
+    }
   }
 };

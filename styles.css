@@ -342,6 +342,11 @@ a { color: inherit; text-decoration: none; }
 .field label { position: absolute; left: 18px; top: 16px; color: var(--muted); pointer-events: none; transition: all .2s var(--ease); font-size: 15px; }
 .field input:focus + label, .field input:not(:placeholder-shown) + label,
 .field textarea:focus + label, .field textarea:not(:placeholder-shown) + label { top: 6px; font-size: 11px; color: var(--cyan); letter-spacing: 0.05em; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.btn:disabled { opacity: .7; cursor: progress; }
+.form-status { min-height: 1.4em; text-align: center; font-size: 15px; margin-top: 2px; }
+.form-status.ok { color: var(--lime); }
+.form-status.err { color: var(--pink); }
 .socials { display: flex; justify-content: center; gap: 14px; margin-top: 36px; flex-wrap: wrap; }
 .social { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-weight: 500; font-size: 14px; transition: transform .3s var(--ease), background .3s, border-color .3s; }
 .social:hover { transform: translateY(-3px); background: var(--surface-2); border-color: var(--pink); }
