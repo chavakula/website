@@ -141,6 +141,11 @@ window.PROFILE = {
      3. ⋮ → "Get pre-filled link", fill dummy values, copy the link. From it take:
           formId  : the long id in  /forms/d/e/<formId>/viewform
           entry.* : one id per question, e.g. entry.123456789
+     4. Anti-abuse (applies even to people posting directly to Google, which skips this site's checks):
+          For each question, ⋮ → "Response validation":
+            Name    → Length · Maximum character count · 100
+            Email   → Text · Email
+            Message → Length · Maximum character count · 2000
      Leave formId empty to fall back to opening the visitor's email app. */
   googleForm: {
     formId: "1FAIpQLSdnwZl3xNeqjPAhwlOJFESy2BqxrOW4gTFBt__yOfd9krmwQg",

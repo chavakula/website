@@ -141,11 +141,32 @@
   const gfReady = gf.formId && gf.fields && Object.values(gf.fields).every(v => /^entry\.\d+$/.test(v) && !/^entry\.0+$/.test(v));
   const setStatus = (msg, kind) => { status.textContent = msg; status.className = `form-status full ${kind || ""}`; };
 
+  // Abuse guards. These only stop bots that use this page; anyone posting directly
+  // to Google bypasses them, so also set "Response validation" in the Google Form.
+  const LIMITS = { name: 100, email: 254, messageMin: 10, messageMax: 2000 };
+  const MIN_FILL_MS = 3000;       // humans don't fill a form within 3 s of page load
+  const COOLDOWN_MS = 60 * 1000;  // one submission per browser per minute
+  const COOLDOWN_KEY = "cf-last-sent";
+  const pageLoadedAt = Date.now();
+  const lastSent = () => { try { return +localStorage.getItem(COOLDOWN_KEY) || 0; } catch { return 0; } };
+  const markSent = () => { try { localStorage.setItem(COOLDOWN_KEY, String(Date.now())); } catch {} };
+  const fakeSuccess = f => { f.reset(); setStatus("Thanks! Your message is on its way.", "ok"); };
+
   form.addEventListener("submit", async e => {
     e.preventDefault();
     const f = e.target;
-    if (f.website.value) return; // honeypot: bots fill hidden fields
+    // Bot traps: hidden field filled, or submitted impossibly fast. Pretend it worked
+    // so the bot gets no signal to adapt.
+    if (f.website.value || Date.now() - pageLoadedAt < MIN_FILL_MS) { fakeSuccess(f); return; }
+
     const name = f.name.value.trim(), email = f.email.value.trim(), message = f.message.value.trim();
+    if (!name || name.length > LIMITS.name) { setStatus(`Please enter your name (up to ${LIMITS.name} characters).`, "err"); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > LIMITS.email) { setStatus("Please enter a valid email address.", "err"); return; }
+    if (message.length < LIMITS.messageMin || message.length > LIMITS.messageMax) {
+      setStatus(`Message should be ${LIMITS.messageMin}–${LIMITS.messageMax} characters.`, "err"); return;
+    }
+    const wait = COOLDOWN_MS - (Date.now() - lastSent());
+    if (wait > 0) { setStatus(`You've just sent a message. Please wait ${Math.ceil(wait / 1000)} s before sending another.`, "err"); return; }
 
     if (!gfReady) {
       const subject = encodeURIComponent(`Hello from ${name}`);
@@ -168,6 +189,7 @@
       await fetch(`https://docs.google.com/forms/d/e/${encodeURIComponent(gf.formId)}/formResponse`, {
         method: "POST", mode: "no-cors", body: data
       });
+      markSent();
       f.reset();
       setStatus(`Thanks ${name.split(" ")[0]}! Your message is on its way. I'll get back to you soon.`, "ok");
     } catch {
